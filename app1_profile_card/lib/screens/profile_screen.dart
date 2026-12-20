@@ -4,7 +4,14 @@ import '../widgets/contact_row.dart';
 import '../widgets/student_card.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    super.key,
+    required this.darkMode,
+    required this.onModeChanged,
+  });
+
+  final bool darkMode;
+  final ValueChanged<bool> onModeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +36,20 @@ class ProfileScreen extends StatelessWidget {
                       spacing: 8,
                       children: [
                         Text('Student profile', style: text.headlineSmall),
+                        MergeSemantics(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Dark mode',
+                                  style: text.bodyMedium,
+                                ),
+                              ),
+                              Switch(value: darkMode, onChanged: onModeChanged),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
