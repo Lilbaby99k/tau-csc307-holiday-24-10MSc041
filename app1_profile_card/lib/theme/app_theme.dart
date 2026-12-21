@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
   static final light = _build(Brightness.light);
@@ -32,6 +32,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: background,
       dividerTheme: DividerThemeData(color: border, space: 1, thickness: 1),
       cardTheme: CardThemeData(
+        clipBehavior: Clip.antiAlias,
         elevation: 0,
         margin: EdgeInsets.zero,
         color: surface,

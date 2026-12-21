@@ -1,12 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() => runApp(const ProfileApp());
+import 'profile.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(ProfileApp(store: LocalStore()));
+}
 
 class ProfileApp extends StatefulWidget {
-  const ProfileApp({super.key});
+  const ProfileApp({super.key, this.store});
+  final ProfileStore? store;
 
   @override
   State<ProfileApp> createState() => _ProfileAppState();
@@ -24,6 +30,7 @@ class _ProfileAppState extends State<ProfileApp> {
       darkTheme: AppTheme.dark,
       themeMode: _dark ? ThemeMode.dark : ThemeMode.light,
       home: ProfileScreen(
+        store: widget.store,
         darkMode: _dark,
         onModeChanged: (enabled) => setState(() => _dark = enabled),
       ),
