@@ -11,19 +11,19 @@ enum Category {
     if (text == null || text.trim().isEmpty) return 'Enter a value.';
     final number = double.tryParse(text);
     if (number == null || !number.isFinite) return 'Enter a finite number.';
-    if (number < 0 && this != temperature) return 'Use zero or a positive value.';
+    if (number < 0 && this != Category.temperature) return 'Use zero or a positive value.';
     return null;
   }
 
   double convert(double value, String from, String to) {
     if (from == to) return value;
     switch (this) {
-      case temperature:
+      case Category.temperature:
         return from == '°C' ? value * 1.8 + 32 : (value - 32) / 1.8;
-      case length:
+      case Category.length:
         const metres = {'m': 1.0, 'cm': 0.01, 'ft': 0.3048};
         return value * metres[from]! / metres[to]!;
-      case weight:
+      case Category.weight:
         return from == 'lb' ? value * 0.45359237 : value / 0.45359237;
     }
   }

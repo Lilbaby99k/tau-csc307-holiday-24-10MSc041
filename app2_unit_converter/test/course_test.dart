@@ -2,7 +2,7 @@ import 'package:app2_unit_converter/course.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final first = [Course(BigInt.from(3), 'A'), Course(BigInt.two, 'C')];
+  final first = [Course(BigInt.from(3), 'A'), Course(BigInt.from(2), 'C')];
   final second = [Course(BigInt.from(3), 'B'), Course(BigInt.one, 'F')];
 
   test('Semester and combined results use credit weights including F', () {

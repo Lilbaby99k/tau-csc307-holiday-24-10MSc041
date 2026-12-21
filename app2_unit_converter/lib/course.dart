@@ -30,7 +30,7 @@ class Summary {
   // Round the combined fraction once, to the nearest hundredth.
   String? get result {
     if (credits == BigInt.zero) return null;
-    final hundredths = (points * BigInt.from(100) + credits ~/ BigInt.two) ~/ credits;
+    final hundredths = (points * BigInt.from(100) + credits ~/ BigInt.from(2)) ~/ credits;
     return (hundredths.toInt() / 100).toStringAsFixed(2);
   }
 }

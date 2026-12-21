@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'components.dart';
-import 'conversion.dart';
+import 'conversion.dart' as units;
 
 class ConverterTab extends StatefulWidget {
   const ConverterTab({super.key});
@@ -13,7 +13,7 @@ class ConverterTab extends StatefulWidget {
 class _ConverterTabState extends State<ConverterTab>
     with AutomaticKeepAliveClientMixin {
   final input = TextEditingController();
-  Category category = Category.temperature;
+  units.Category category = units.Category.temperature;
   String from = '°C';
   String to = '°F';
   bool edited = false;
@@ -28,7 +28,7 @@ class _ConverterTabState extends State<ConverterTab>
   }
 
   void changeCategory(String label) {
-    final next = Category.values.firstWhere((c) => c.label == label);
+    final next = units.Category.values.firstWhere((c) => c.label == label);
     if (next == category) return;
     setState(() {
       category = next;
@@ -62,7 +62,7 @@ class _ConverterTabState extends State<ConverterTab>
           Panel(
             child: Form(
               child: Column(children: [
-                Choice('Category', Category.values.map((c) => c.label),
+                Choice('Category', units.Category.values.map((c) => c.label),
                     category.label, changeCategory),
                 gap,
                 TextFormField(
@@ -94,7 +94,7 @@ class _ConverterTabState extends State<ConverterTab>
           ResultPanel(
             label: 'Conversion result',
             icon: Icons.swap_horiz_rounded,
-            value: value == null ? null : '${displayValue(value)} $to',
+            value: value == null ? null : '${units.displayValue(value)} $to',
             caption: valid
                 ? '${input.text.trim()} $from → $to'
                 : 'Enter a valid value to see the result.',
