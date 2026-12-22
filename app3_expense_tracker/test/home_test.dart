@@ -144,4 +144,62 @@ void main() {
       expect(find.text('Bus'), findsOneWidget);
     },
   );
+  for (final size in [const Size(320, 568), const Size(390, 844)]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets(
+        'Scroll form, large values and delete with ${size.width}px and ${scale}x text',
+        (tester) async {
+          await launch(tester, size: size, scale: scale);
+          await press(tester, find.text('Add transaction'));
+          final amount = find.byKey(const Key('amount'));
+          final title = find.byKey(const Key('title'));
+          await tester.showKeyboard(amount);
+          tester.view.viewInsets = const FakeViewPadding(bottom: 265);
+          await tester.pumpAndSettle();
+          await tester.enterText(amount, '9007199254740993.31');
+          await tester.pumpAndSettle();
+          await press(tester, find.text('Income'));
+          await tester.ensureVisible(title);
+          await tester.showKeyboard(title);
+          final longName =
+              'Campus holiday travel contribution across several destinations ' *
+              2;
+          await tester.enterText(title, longName);
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.byKey(const Key('date')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('date')).hitTestable(), findsOneWidget);
+          await press(tester, find.text('Transport'));
+          tester.view.resetViewInsets();
+          await tester.pumpAndSettle();
+          await press(tester, find.text('Save transaction'));
+          expect(find.text('₦9,007,199,254,740,993.31'), findsNWidgets(2));
+          await tester.scrollUntilVisible(
+            find.byType(Dismissible),
+            160,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          expect(find.text(longName.trim()), findsOneWidget);
+          final row = tester.getRect(find.byType(Dismissible));
+          final y = (row.top + 30).clamp(20.0, size.height - 125);
+          await tester.dragFrom(
+            Offset(size.width - 26, y),
+            Offset(-size.width * 0.8, 0),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Undo').hitTestable(), findsOneWidget);
+          await press(tester, find.text('Undo'));
+          await tester.scrollUntilVisible(
+            find.byType(Dismissible),
+            160,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(Dismissible), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 }
