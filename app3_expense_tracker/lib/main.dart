@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
@@ -13,6 +14,10 @@ class ExpenseTrackerApp extends StatelessWidget {
     title: 'Personal Expense & Budget Tracker',
     debugShowCheckedModeBanner: false,
     theme: trackerTheme(),
+    builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: child!,
+    ),
     home: const HomeScreen(),
   );
 }

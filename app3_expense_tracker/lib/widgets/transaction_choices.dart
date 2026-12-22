@@ -19,6 +19,53 @@ class TransactionChoices<T extends Enum> extends StatelessWidget {
   final ValueChanged<T> onSelect;
   final bool segmented;
 
+  Widget _option(T option, BorderRadius radius) {
+    final selected = value == option;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? (segmented ? blue : paleBlue) : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: segmented
+              ? BorderSide.none
+              : BorderSide(
+                  width: selected ? 2 : 1,
+                  color: selected ? blue : border,
+                ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => onSelect(option),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 50),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+            child: Row(
+              mainAxisAlignment: segmented
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    label(option),
+                    style: TextStyle(
+                      fontSize: segmented ? 18 : 16,
+                      color: segmented && selected ? Colors.white : navy,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (!segmented && selected)
+                  const Icon(Icons.check, color: blue, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
@@ -41,58 +88,7 @@ class TransactionChoices<T extends Enum> extends StatelessWidget {
             for (final option in options)
               SizedBox(
                 width: (box.maxWidth - gap * (columns - 1)) / columns,
-                child: Semantics(
-                  selected: value == option,
-                  button: true,
-                  child: Material(
-                    color: value == option
-                        ? (segmented ? blue : paleBlue)
-                        : Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: radius,
-                      side: segmented
-                          ? BorderSide.none
-                          : BorderSide(
-                              width: value == option ? 2 : 1,
-                              color: value == option ? blue : border,
-                            ),
-                    ),
-                    child: InkWell(
-                      borderRadius: radius,
-                      onTap: () => onSelect(option),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 50),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 12,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: segmented
-                              ? MainAxisAlignment.center
-                              : MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                label(option),
-                                style: TextStyle(
-                                  fontSize: segmented ? 18 : 16,
-                                  color: segmented && option == value
-                                      ? Colors.white
-                                      : navy,
-                                  fontWeight: option == value
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            if (!segmented && option == value)
-                              const Icon(Icons.check, color: blue, size: 20),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: _option(option, radius),
               ),
           ],
         ),
