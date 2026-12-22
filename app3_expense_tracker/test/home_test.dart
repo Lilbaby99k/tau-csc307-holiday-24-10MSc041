@@ -144,6 +144,40 @@ void main() {
       expect(find.text('Bus'), findsOneWidget);
     },
   );
+  testWidgets(
+    'Scroll to an older transaction and undo its removal without changing order',
+    (tester) async {
+      await launch(tester, size: const Size(320, 568));
+      for (var i = 1; i <= 12; i++) {
+        await add(tester, 'Journey $i', '1.05', 'Transport');
+      }
+      expect(find.text('−₦12.60'), findsOneWidget);
+      final oldest = find.text('Journey 1');
+      expect(oldest.hitTestable(), findsNothing);
+      await tester.scrollUntilVisible(
+        oldest,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(oldest, const Offset(-280, 0));
+      await tester.pumpAndSettle();
+      expect(oldest, findsNothing);
+      await press(tester, find.text('Undo'));
+      await tester.scrollUntilVisible(
+        oldest,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(oldest.hitTestable(), findsOneWidget);
+      expect(
+        tester.getTopLeft(oldest).dy,
+        greaterThan(tester.getTopLeft(find.text('Journey 2')).dy),
+      );
+    },
+  );
+
   for (final size in [const Size(320, 568), const Size(390, 844)]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(

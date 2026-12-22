@@ -92,4 +92,61 @@ void main() {
       expect(saved!.kobo, BigInt.from(2000001));
     },
   );
+
+  testWidgets('Keep kobo when typing and never reinterpret an invalid comma', (
+    tester,
+  ) async {
+    await openForm(tester, (_) {});
+    final amount = find.byKey(const Key('amount'));
+    final field = tester.widget<TextField>(
+      find.descendant(of: amount, matching: find.byType(TextField)),
+    );
+    expect(
+      field.keyboardType,
+      const TextInputType.numberWithOptions(decimal: true),
+    );
+    for (final text in [
+      '1',
+      '12',
+      '123',
+      '1234',
+      '1,2345',
+      '12,345.',
+      '12,345.6',
+      '12,345.67',
+    ]) {
+      await tester.enterText(amount, text);
+      await tester.pump();
+    }
+    expect(find.text('12,345.67'), findsOneWidget);
+    await tester.enterText(amount, '12');
+    await tester.enterText(amount, '1,2');
+    await tester.pumpAndSettle();
+    expect(find.text('1,2'), findsOneWidget);
+    expect(find.textContaining('above zero'), findsOneWidget);
+    await tester.enterText(amount, '.50');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('above zero'), findsNothing);
+  });
+
+  testWidgets('Cancel a tentative date without changing the transaction', (
+    tester,
+  ) async {
+    Transaction? saved;
+    await openForm(tester, (value) => saved = value);
+    final today = DateTime.now();
+    await tester.enterText(find.byKey(const Key('amount')), '.50');
+    await tester.enterText(find.byKey(const Key('title')), 'Copy');
+    await tester.tap(find.text('Other'));
+    await tester.ensureVisible(find.byKey(const Key('date')));
+    await tester.tap(find.byKey(const Key('date')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(today.day == 7 ? '8' : '7'));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save transaction'));
+    await tester.pumpAndSettle();
+    expect(saved!.date, DateTime(today.year, today.month, today.day));
+    expect(saved!.kobo, BigInt.from(50));
+  });
 }

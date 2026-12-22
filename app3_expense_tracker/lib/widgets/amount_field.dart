@@ -8,6 +8,23 @@ import 'style.dart';
 /// Keep malformed pasted text visible so validation can explain the error.
 class AmountFormatter extends TextInputFormatter {
   static final _partial = RegExp(r'^[0-9]+(?:\.[0-9]{0,2})?$');
+  // A new comma might be a decimal separator pasted from another locale.
+  // Regroup only existing separators after a digit edit or backspace.
+  bool _editedGroupedNumber(String previous, String text, int cursor) {
+    if (!previous.contains(',') || cursor < 0 || cursor > text.length) {
+      return false;
+    }
+    if (parseKobo(previous.split('.').first) == null) return false;
+    final delta = text.length - previous.length;
+    if (delta == 1 && cursor > 0 && text[cursor - 1] != ',') {
+      return text.replaceRange(cursor - 1, cursor, '') == previous;
+    }
+    if (delta == -1) {
+      return previous.replaceRange(cursor, cursor + 1, '') == text;
+    }
+    return false;
+  }
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
@@ -18,9 +35,10 @@ class AmountFormatter extends TextInputFormatter {
     }
     final previous = oldValue.text;
     final text = newValue.text;
+    final offset = newValue.selection.extentOffset;
     if (text.contains(',') &&
-        (text.length - previous.length).abs() > 1 &&
-        parseKobo(text) == null) {
+        parseKobo(text) == null &&
+        !_editedGroupedNumber(previous, text, offset)) {
       return newValue;
     }
     final raw = text.replaceAll(',', '');
@@ -31,7 +49,6 @@ class AmountFormatter extends TextInputFormatter {
     }
     final parts = raw.split('.');
     final formatted = [groupDigits(parts.first), ...parts.skip(1)].join('.');
-    final offset = newValue.selection.extentOffset;
     if (offset < 0 || offset > text.length) return newValue;
     final suffix = text.substring(offset).replaceAll(',', '').length;
     var caret = formatted.length;

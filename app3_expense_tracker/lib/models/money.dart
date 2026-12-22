@@ -5,7 +5,8 @@ final _amount = RegExp(
 );
 
 BigInt? parseKobo(String raw) {
-  final input = raw.trim();
+  final trimmed = raw.trim();
+  final input = trimmed.startsWith('.') ? '0$trimmed' : trimmed;
   if (!_amount.hasMatch(input)) return null;
   final parts = input.replaceAll(',', '').split('.');
   final fraction = parts.length == 2 ? parts.last.padRight(2, '0') : '00';
