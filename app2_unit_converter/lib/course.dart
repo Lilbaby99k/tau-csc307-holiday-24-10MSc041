@@ -10,7 +10,8 @@ String? creditError(String? text) {
 }
 
 class Course {
-  Course(this.credits, this.grade);
+  Course(this.credits, this.grade, {this.term = 0});
+  final int term;
   final BigInt credits;
   final String grade;
   BigInt get points => credits * BigInt.from(grades[grade]!);
@@ -34,3 +35,12 @@ class Summary {
     return (hundredths.toInt() / 100).toStringAsFixed(2);
   }
 }
+
+// Ordered from 100 Level, first semester, through 500 Level, second semester.
+final terms = [
+  for (int level = 100; level <= 500; level += 100)
+    for (final semester in ['1st', '2nd']) '$level Level · $semester semester',
+];
+
+Summary throughTerm(Iterable<Course> courses, int term) =>
+    Summary(courses.where((course) => course.term <= term));

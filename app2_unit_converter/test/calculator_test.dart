@@ -42,6 +42,10 @@ void main() {
 
   testWidgets('Invalid credits cannot be added, removal restores empty state',
       (tester) async {
+    tester.view.physicalSize = const Size(410, 1050);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const CalculatorApp());
     await openGpa(tester);
     final add = find.text('Add course');
@@ -56,6 +60,7 @@ void main() {
     await tester.tap(add);
     await tester.pumpAndSettle();
     expect(find.text('5.00'), findsOneWidget);
+    expect(find.text('Enter credit units.'), findsNothing);
     await choose(tester, 'Grade', 'F');
     await tester.enterText(field, '1');
     await tester.tap(add);
@@ -89,5 +94,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('77 °F'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Changing semesters keeps earlier courses and filters later ones',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const CalculatorApp());
+    await openGpa(tester);
+    await tester.enterText(find.byType(TextFormField), '3');
+    await tester.tap(find.text('Add course'));
+    await tester.pumpAndSettle();
+    await choose(tester, 'Level and semester', '200 Level · 1st semester');
+    expect(find.text('No courses in this semester.'), findsOneWidget);
+    await choose(tester, 'Grade', 'F');
+    await tester.enterText(find.byType(TextFormField), '1');
+    await tester.tap(find.text('Add course'));
+    await tester.pumpAndSettle();
+    expect(find.text('3.75'), findsOneWidget);
+    expect(find.text('Semester GPA   0.00'), findsOneWidget);
+    await choose(tester, 'Level and semester', '100 Level · 1st semester');
+    expect(find.text('5.00'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove course 1'));
+    await tester.pumpAndSettle();
+    await choose(tester, 'Level and semester', '200 Level · 1st semester');
+    expect(find.text('0.00'), findsOneWidget);
   });
 }

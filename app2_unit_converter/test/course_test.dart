@@ -27,4 +27,37 @@ void main() {
     }
     expect(creditError(' 3 '), isNull);
   });
+
+  test('Four terms through 200 Level use original points and units', () {
+    final courses = <Course>[];
+    void add(int term, int units, String grade) {
+      courses.add(Course(BigInt.from(units), grade, term: term));
+    }
+    // Group units by grade to reproduce 88/19, 83/18, 76/20, 90/21.
+    add(0, 12, 'A');
+    add(0, 7, 'B');
+    add(1, 11, 'A');
+    add(1, 7, 'B');
+    add(2, 16, 'B');
+    add(2, 4, 'C');
+    add(3, 6, 'A');
+    add(3, 15, 'B');
+    add(4, 3, 'F');
+    expect(throughTerm(courses, 0).result, '4.63');
+    expect(throughTerm(courses, 1).result, '4.62');
+    expect(throughTerm(courses, 2).result, '4.33');
+    final end = throughTerm(courses, 3);
+    expect(end.points, BigInt.from(337));
+    expect(end.credits, BigInt.from(78));
+    expect(end.result, '4.32');
+    expect(throughTerm(courses, 4).result, '4.16');
+  });
+
+  test('Unequal semesters combine to 3.67 and update after removal', () {
+    final all = [...first, for (final c in second)
+      Course(c.credits, c.grade, term: 1)];
+    expect(throughTerm(all, 1).result, '3.67');
+    all.removeLast();
+    expect(throughTerm(all, 1).result, '4.13');
+  });
 }
