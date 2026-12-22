@@ -27,5 +27,5 @@ String naira(BigInt kobo) {
   final whole = groupDigits((magnitude ~/ _hundred).toString());
   final fraction = (magnitude % _hundred).toString().padLeft(2, '0');
   final sign = kobo.isNegative ? '−' : '';
-  return '${sign}₦$whole.$fraction';
+  return '$sign₦$whole.$fraction';
 }
