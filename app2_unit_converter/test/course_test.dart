@@ -33,6 +33,7 @@ void main() {
     void add(int term, int units, String grade) {
       courses.add(Course(BigInt.from(units), grade, term: term));
     }
+
     // Group units by grade to reproduce 88/19, 83/18, 76/20, 90/21.
     add(0, 12, 'A');
     add(0, 7, 'B');
@@ -54,8 +55,10 @@ void main() {
   });
 
   test('Unequal semesters combine to 3.67 and update after removal', () {
-    final all = [...first, for (final c in second)
-      Course(c.credits, c.grade, term: 1)];
+    final all = [
+      ...first,
+      for (final c in second) Course(c.credits, c.grade, term: 1),
+    ];
     expect(throughTerm(all, 1).result, '3.67');
     all.removeLast();
     expect(throughTerm(all, 1).result, '4.13');

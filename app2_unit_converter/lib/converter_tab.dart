@@ -68,20 +68,32 @@ class _ConverterTabState extends State<ConverterTab>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Icon(icon, color: mint, size: 21),
-                  const SizedBox(width: 7),
-                  const Expanded(child: Text('Conversion result', style: resultLabel)),
-                ]),
+                Row(
+                  children: [
+                    Icon(icon, color: mint, size: 21),
+                    const SizedBox(width: 7),
+                    const Expanded(
+                      child: Text('Conversion result', style: resultLabel),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Text(
                   value == null ? '— $to' : '${units.displayValue(value)} $to',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700,
-                      fontSize: largeText(context) ? 30 : 40, height: 1.12),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: largeText(context) ? 30 : 40,
+                    height: 1.12,
+                  ),
                 ),
                 smallGap,
-                Text(valid ? 'From ${input.text.trim()} $from' : 'Enter a value in $from',
-                    style: resultNote),
+                Text(
+                  valid
+                      ? 'From ${input.text.trim()} $from'
+                      : 'Enter a value in $from',
+                  style: resultNote,
+                ),
               ],
             ),
           ),
@@ -93,14 +105,26 @@ class _ConverterTabState extends State<ConverterTab>
                 children: [
                   const Text('Convert units', style: heading),
                   gap,
-                  Choice('Category', units.Category.values.map((c) => c.label),
-                      category.label, changeCategory),
+                  Choice(
+                    'Category',
+                    units.Category.values.map((c) => c.label),
+                    category.label,
+                    changeCategory,
+                  ),
                   gap,
                   Pair(
-                    Choice('From', category.units, from,
-                        (unit) => setState(() => from = unit)),
-                    Choice('To', category.units, to,
-                        (unit) => setState(() => to = unit)),
+                    Choice(
+                      'From',
+                      category.units,
+                      from,
+                      (unit) => setState(() => from = unit),
+                    ),
+                    Choice(
+                      'To',
+                      category.units,
+                      to,
+                      (unit) => setState(() => to = unit),
+                    ),
                     between: IconButton(
                       tooltip: 'Swap units',
                       icon: const Icon(Icons.swap_horiz_rounded, color: accent),
@@ -112,33 +136,47 @@ class _ConverterTabState extends State<ConverterTab>
                     ),
                   ),
                   gap,
-                  FieldLabel('Value', TextFormField(
-                    controller: input,
-                    style: fieldStyle,
-                    decoration: InputDecoration(
-                      hintText: 'Enter value', suffixText: from,
-                      suffixStyle: fieldStyle, errorMaxLines: 4,
+                  FieldLabel(
+                    'Value',
+                    TextFormField(
+                      controller: input,
+                      style: fieldStyle,
+                      decoration: InputDecoration(
+                        hintText: 'Enter value',
+                        suffixText: from,
+                        suffixStyle: fieldStyle,
+                        errorMaxLines: 4,
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        signed: true,
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.done,
+                      validator: validate,
+                      autovalidateMode: edited
+                          ? AutovalidateMode.always
+                          : AutovalidateMode.disabled,
+                      onChanged: (_) => setState(() => edited = true),
+                      onFieldSubmitted: (_) => setState(() => edited = true),
                     ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      signed: true, decimal: true,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    validator: validate,
-                    autovalidateMode: edited
-                        ? AutovalidateMode.always
-                        : AutovalidateMode.disabled,
-                    onChanged: (_) => setState(() => edited = true),
-                    onFieldSubmitted: (_) => setState(() => edited = true),
-                  )),
+                  ),
                   gap,
-                  Row(children: [
-                    const Icon(Icons.info_outline_rounded, size: 17, color: muted),
-                    const SizedBox(width: 7),
-                    Expanded(child: Text(
-                      from == to ? 'Both units are the same.' : _rule(),
-                      style: detail,
-                    )),
-                  ]),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        size: 17,
+                        color: muted,
+                      ),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          from == to ? 'Both units are the same.' : _rule(),
+                          style: detail,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

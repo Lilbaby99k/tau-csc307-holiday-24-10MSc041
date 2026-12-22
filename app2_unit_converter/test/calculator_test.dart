@@ -40,7 +40,9 @@ String? score(WidgetTester tester, String name) =>
     tester.widget<Text>(find.byKey(ValueKey('score-$name'))).data;
 
 void main() {
-  testWidgets('Value and unit changes update or clear the result', (tester) async {
+  testWidgets('Value and unit changes update or clear the result', (
+    tester,
+  ) async {
     await tester.pumpWidget(const CalculatorApp());
     final field = find.byType(TextFormField);
     await tester.enterText(field, '25');
@@ -62,8 +64,9 @@ void main() {
     expect(find.text('60.96 cm'), findsNothing);
   });
 
-  testWidgets('Swapping units keeps the typed value and reverses direction',
-      (tester) async {
+  testWidgets('Swapping units keeps the typed value and reverses direction', (
+    tester,
+  ) async {
     await tester.pumpWidget(const CalculatorApp());
     await tester.enterText(find.byType(TextFormField), '77');
     await tester.pumpAndSettle();
@@ -72,8 +75,9 @@ void main() {
     expect(find.text('From 77 °F'), findsOneWidget);
   });
 
-  testWidgets('Invalid credits cannot enter the list, removal clears results',
-      (tester) async {
+  testWidgets('Invalid credits cannot enter the list, removal clears results', (
+    tester,
+  ) async {
     screen(tester, 410, 1050);
     await openGpa(tester);
     await choose(tester, 'Grade', 'A');
@@ -112,8 +116,9 @@ void main() {
     expect(find.text('Select a grade.'), findsNothing);
   });
 
-  testWidgets('Both tabs fit at 320 pixels and keep their data',
-      (tester) async {
+  testWidgets('Both tabs fit at 320 pixels and keep their data', (
+    tester,
+  ) async {
     screen(tester, 320, 640);
     await tester.pumpWidget(const CalculatorApp());
     await tester.enterText(find.byType(TextFormField), '25');
@@ -131,33 +136,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Large text and short screens allow scrolling to course removal',
-      (tester) async {
-    screen(tester, 320, 460);
-    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await openGpa(tester);
-    await addCourse(tester, '3', 'C');
-    expect(score(tester, 'CGPA'), '3.00');
-    await press(tester, find.byTooltip('Remove course 1'));
-    expect(find.text('No courses in this semester.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'Large text and short screens allow scrolling to course removal',
+    (tester) async {
+      screen(tester, 320, 460);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openGpa(tester);
+      await addCourse(tester, '3', 'C');
+      expect(score(tester, 'CGPA'), '3.00');
+      await press(tester, find.byTooltip('Remove course 1'));
+      expect(find.text('No courses in this semester.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('Changing semesters keeps earlier courses and filters later ones',
-      (tester) async {
-    screen(tester, 390, 1000);
-    await openGpa(tester);
-    await addCourse(tester, '3', 'A');
-    await choose(tester, 'Level and semester', '200 Level · 1st semester');
-    expect(find.text('No courses in this semester.'), findsOneWidget);
-    await addCourse(tester, '1', 'F');
-    expect(score(tester, 'CGPA'), '3.75');
-    expect(score(tester, 'Semester GPA'), '0.00');
-    await choose(tester, 'Level and semester', '100 Level · 1st semester');
-    expect(score(tester, 'CGPA'), '5.00');
-    await press(tester, find.byTooltip('Remove course 1'));
-    await choose(tester, 'Level and semester', '200 Level · 1st semester');
-    expect(score(tester, 'CGPA'), '0.00');
-  });
+  testWidgets(
+    'Changing semesters keeps earlier courses and filters later ones',
+    (tester) async {
+      screen(tester, 390, 1000);
+      await openGpa(tester);
+      await addCourse(tester, '3', 'A');
+      await choose(tester, 'Level and semester', '200 Level · 1st semester');
+      expect(find.text('No courses in this semester.'), findsOneWidget);
+      await addCourse(tester, '1', 'F');
+      expect(score(tester, 'CGPA'), '3.75');
+      expect(score(tester, 'Semester GPA'), '0.00');
+      await choose(tester, 'Level and semester', '100 Level · 1st semester');
+      expect(score(tester, 'CGPA'), '5.00');
+      await press(tester, find.byTooltip('Remove course 1'));
+      await choose(tester, 'Level and semester', '200 Level · 1st semester');
+      expect(score(tester, 'CGPA'), '0.00');
+    },
+  );
 }

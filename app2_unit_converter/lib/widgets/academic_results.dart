@@ -5,8 +5,12 @@ import '../course.dart';
 
 class AcademicResults extends StatelessWidget {
   const AcademicResults({
-    super.key, required this.term, required this.courses,
-    required this.current, required this.expanded, required this.onToggle,
+    super.key,
+    required this.term,
+    required this.courses,
+    required this.current,
+    required this.expanded,
+    required this.onToggle,
   });
 
   final int term;
@@ -18,27 +22,33 @@ class AcademicResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = throughTerm(courses, term);
-    final included = courses.where((c) => c.term <= term)
-        .map((c) => c.term).toSet().toList()..sort();
+    final included =
+        courses.where((c) => c.term <= term).map((c) => c.term).toSet().toList()
+          ..sort();
     final cumulative = _Score('CGPA', total);
     final semester = _Score('Semester GPA', current);
     return ResultPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(builder: (context, box) {
-            if (box.maxWidth < 270 || largeText(context)) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [cumulative, gap, semester],
+          LayoutBuilder(
+            builder: (context, box) {
+              if (box.maxWidth < 270 || largeText(context)) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [cumulative, gap, semester],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: cumulative),
+                  const SizedBox(width: 12),
+                  Expanded(child: semester),
+                ],
               );
-            }
-            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: cumulative),
-              const SizedBox(width: 12),
-              Expanded(child: semester),
-            ]);
-          }),
+            },
+          ),
           const Divider(color: Color(0x44FFFFFF), height: 24),
           if (included.isEmpty)
             const Text('Add a course to calculate.', style: resultNote)
@@ -51,14 +61,22 @@ class AcademicResults extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(children: [
-                    Expanded(child: Text(
-                      expanded ? 'Hide semester totals' : 'Show semester totals',
-                      style: resultLabel,
-                    )),
-                    Icon(expanded ? Icons.expand_less : Icons.expand_more,
-                        color: mint),
-                  ]),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          expanded
+                              ? 'Hide semester totals'
+                              : 'Show semester totals',
+                          style: resultLabel,
+                        ),
+                      ),
+                      Icon(
+                        expanded ? Icons.expand_less : Icons.expand_more,
+                        color: mint,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -88,15 +106,26 @@ class _Score extends StatelessWidget {
           spacing: 5,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(score.result ?? '—', key: ValueKey('score-$title'),
-                style: const TextStyle(fontSize: 32, color: Colors.white,
-                  fontWeight: FontWeight.w700, height: 1.2)),
+            Text(
+              score.result ?? '—',
+              key: ValueKey('score-$title'),
+              style: const TextStyle(
+                fontSize: 32,
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                height: 1.2,
+              ),
+            ),
             const Text('/ 5.00', style: resultNote),
           ],
         ),
         const SizedBox(height: 5),
-        Text(score.result == null ? 'No courses' :
-          '${score.points} pts ÷ ${score.credits} units', style: resultNote),
+        Text(
+          score.result == null
+              ? 'No courses'
+              : '${score.points} pts ÷ ${score.credits} units',
+          style: resultNote,
+        ),
       ],
     );
   }
@@ -114,9 +143,14 @@ class _Breakdown extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(terms[id], style: resultNote.copyWith(fontWeight: FontWeight.w700)),
-          Text('${score.points} points ÷ ${score.credits} units = ${score.result}',
-              style: resultNote),
+          Text(
+            terms[id],
+            style: resultNote.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(
+            '${score.points} points ÷ ${score.credits} units = ${score.result}',
+            style: resultNote,
+          ),
         ],
       ),
     );

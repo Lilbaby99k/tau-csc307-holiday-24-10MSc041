@@ -3,7 +3,8 @@ const grades = {'A': 5, 'B': 4, 'C': 3, 'D': 2, 'E': 1, 'F': 0};
 String? creditError(String? text) {
   final input = text?.trim() ?? '';
   if (input.isEmpty) return 'Enter credit units.';
-  if (!RegExp(r'^[0-9]+$').hasMatch(input) || BigInt.parse(input) <= BigInt.zero) {
+  if (!RegExp(r'^[0-9]+$').hasMatch(input) ||
+      BigInt.parse(input) <= BigInt.zero) {
     return 'Enter a positive whole number.';
   }
   return null;
@@ -31,7 +32,8 @@ class Summary {
   // Round the combined fraction once, to the nearest hundredth.
   String? get result {
     if (credits == BigInt.zero) return null;
-    final hundredths = (points * BigInt.from(100) + credits ~/ BigInt.from(2)) ~/ credits;
+    final hundredths =
+        (points * BigInt.from(100) + credits ~/ BigInt.from(2)) ~/ credits;
     return (hundredths.toInt() / 100).toStringAsFixed(2);
   }
 }

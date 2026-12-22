@@ -45,7 +45,11 @@ class _GpaTabState extends State<GpaTab> with AutomaticKeepAliveClientMixin {
       setState(() => submitted = true);
       return;
     }
-    final entry = Course(BigInt.parse(units.text.trim()), chosen, term: selected);
+    final entry = Course(
+      BigInt.parse(units.text.trim()),
+      chosen,
+      term: selected,
+    );
     resetEntry();
     setState(() => courses.add(entry));
   }
@@ -69,8 +73,13 @@ class _GpaTabState extends State<GpaTab> with AutomaticKeepAliveClientMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Choice('Level and semester', terms, terms[selected], changeSemester,
-              icon: Icons.school_outlined),
+          Choice(
+            'Level and semester',
+            terms,
+            terms[selected],
+            changeSemester,
+            icon: Icons.school_outlined,
+          ),
           gap,
           AcademicResults(
             term: selected,
@@ -89,25 +98,34 @@ class _GpaTabState extends State<GpaTab> with AutomaticKeepAliveClientMixin {
                   const Text('New course', style: heading),
                   const SizedBox(height: 12),
                   Pair(
-                    FieldLabel('Credit units', TextFormField(
-                      controller: units,
-                      keyboardType: TextInputType.number,
-                      style: fieldStyle,
-                      textInputAction: TextInputAction.done,
-                      decoration: const InputDecoration(
-                        hintText: 'e.g. 3', errorMaxLines: 5,
+                    FieldLabel(
+                      'Credit units',
+                      TextFormField(
+                        controller: units,
+                        keyboardType: TextInputType.number,
+                        style: fieldStyle,
+                        textInputAction: TextInputAction.done,
+                        decoration: const InputDecoration(
+                          hintText: 'e.g. 3',
+                          errorMaxLines: 5,
+                        ),
+                        validator: creditError,
+                        autovalidateMode: submitted
+                            ? AutovalidateMode.onUserInteraction
+                            : AutovalidateMode.disabled,
+                        onFieldSubmitted: (_) {
+                          if (grade != null) add();
+                        },
                       ),
-                      validator: creditError,
-                      autovalidateMode: submitted
-                          ? AutovalidateMode.onUserInteraction
-                          : AutovalidateMode.disabled,
-                      onFieldSubmitted: (_) {
-                        if (grade != null) add();
-                      },
-                    )),
-                    Choice('Grade', grades.keys, grade,
+                    ),
+                    Choice(
+                      'Grade',
+                      grades.keys,
+                      grade,
                       (next) => setState(() => grade = next),
-                      error: submitted && grade == null ? 'Select a grade.' : null,
+                      error: submitted && grade == null
+                          ? 'Select a grade.'
+                          : null,
                     ),
                   ),
                   gap,
@@ -121,7 +139,10 @@ class _GpaTabState extends State<GpaTab> with AutomaticKeepAliveClientMixin {
             ),
           ),
           gap,
-          CourseList(current, (course) => setState(() => courses.remove(course))),
+          CourseList(
+            current,
+            (course) => setState(() => courses.remove(course)),
+          ),
           gap,
           const Text(
             'Only entered courses count. Each semester has its own GPA. '

@@ -11,7 +11,8 @@ enum Category {
     if (text == null || text.trim().isEmpty) return 'Enter a value.';
     final number = double.tryParse(text);
     if (number == null || !number.isFinite) return 'Enter a finite number.';
-    if (number < 0 && this != Category.temperature) return 'Use zero or a positive value.';
+    if (number < 0 && this != Category.temperature)
+      return 'Use zero or a positive value.';
     return null;
   }
 
