@@ -21,12 +21,38 @@ class _HomeScreenState extends State<HomeScreen> {
   Category? _category;
 
   Future<void> _add() async {
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     final entry = await Navigator.push<Transaction>(
       context,
       MaterialPageRoute(builder: (_) => const AddTransactionScreen()),
     );
     if (!mounted || entry == null) return;
     setState(() => _ledger.add(entry));
+  }
+
+  void _delete(Transaction entry) {
+    setState(() => _ledger.remove(entry));
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+          persist: false,
+          duration: const Duration(seconds: 6),
+          content: Text(
+            '${entry.title} deleted',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              if (mounted) setState(() => _ledger.add(entry));
+            },
+          ),
+        ),
+      );
   }
 
   @override
@@ -76,7 +102,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               }
               final entry = entries[index - 1];
-              return TransactionRow(entry, key: ValueKey(entry.id));
+              return Dismissible(
+                key: ValueKey(entry.id),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  color: red,
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.only(right: 18),
+                  child: const Text(
+                    'Delete',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                onDismissed: (_) => _delete(entry),
+                child: TransactionRow(entry),
+              );
             },
           ),
         ),

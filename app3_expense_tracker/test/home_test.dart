@@ -99,4 +99,49 @@ void main() {
     await filter(tester, 'All types', 'All types');
     expect(find.byType(TransactionRow), findsNWidgets(4));
   });
+  testWidgets('Swipe a filtered row, then undo the exact item once', (
+    tester,
+  ) async {
+    await launch(tester);
+    await example(tester);
+    final mtn = tester
+        .widget<TransactionRow>(
+          find.widgetWithText(TransactionRow, 'MTN bundle'),
+        )
+        .entry;
+    await filter(tester, 'All categories', 'Data');
+    await tester.drag(find.byType(Dismissible), const Offset(-340, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(TransactionRow), findsNothing);
+    expect(find.text('MTN bundle deleted'), findsOneWidget);
+    expect(find.text('₦5,000.00'), findsOneWidget);
+    expect(find.text('₦15,000.00'), findsOneWidget);
+    await press(tester, find.text('Undo'));
+    expect(
+      tester.widget<TransactionRow>(find.byType(TransactionRow)).entry,
+      same(mtn),
+    );
+    expect(find.text('₦6,000.00'), findsOneWidget);
+    expect(find.text('₦14,000.00'), findsOneWidget);
+    expect(find.text('Undo'), findsNothing);
+    await filter(tester, 'All categories', 'All categories');
+    expect(find.byType(TransactionRow), findsNWidgets(4));
+    expect(find.text('MTN bundle'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Deleting the last item resets the totals; Undo restores a negative balance',
+    (tester) async {
+      await launch(tester);
+      await add(tester, 'Bus', '0.50', 'Transport');
+      expect(find.text('−₦0.50'), findsNWidgets(2));
+      await tester.drag(find.byType(Dismissible), const Offset(-320, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('₦0.00'), findsNWidgets(3));
+      expect(find.text('No transactions yet'), findsOneWidget);
+      await press(tester, find.text('Undo'));
+      expect(find.text('−₦0.50'), findsNWidgets(2));
+      expect(find.text('Bus'), findsOneWidget);
+    },
+  );
 }
