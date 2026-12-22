@@ -178,6 +178,26 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Open filters and pick a date on a compact phone with enlarged text and safe insets',
+    (tester) async {
+      await launch(tester, size: const Size(320, 568), scale: 2);
+      tester.view.padding = const FakeViewPadding(top: 28, bottom: 22);
+      addTearDown(tester.view.resetPadding);
+      await tester.pumpAndSettle();
+      await filter(tester, 'All categories', 'Transport');
+      await filter(tester, 'All types', 'Expense');
+      await press(tester, find.text('Add transaction'));
+      await press(tester, find.byKey(const Key('date')));
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await press(tester, find.text('Cancel'));
+      await press(tester, find.text('Save transaction'));
+      expect(find.text('Enter a title.'), findsOneWidget);
+      expect(find.text('Select a category.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final size in [const Size(320, 568), const Size(390, 844)]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
