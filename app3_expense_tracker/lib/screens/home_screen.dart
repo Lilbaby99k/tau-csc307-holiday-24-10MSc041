@@ -20,6 +20,15 @@ class _HomeScreenState extends State<HomeScreen> {
   TransactionType? _type;
   Category? _category;
 
+  void _filterByType(TransactionType? type) {
+    setState(() {
+      _type = type;
+      if (type != null && !type.categories.contains(_category)) {
+        _category = null;
+      }
+    });
+  }
+
   Future<void> _add() async {
     ScaffoldMessenger.of(context).removeCurrentSnackBar();
     final entry = await Navigator.push<Transaction>(
@@ -76,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Filters(
                       type: _type,
                       category: _category,
-                      onType: (value) => setState(() => _type = value),
+                      onType: _filterByType,
                       onCategory: (value) => setState(() => _category = value),
                     ),
                   ],

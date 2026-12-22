@@ -39,7 +39,7 @@ Future<void> add(
   await tester.enterText(find.byKey(const Key('amount')), amount);
   if (income) await press(tester, find.text('Income'));
   await tester.enterText(find.byKey(const Key('title')), title);
-  await press(tester, find.text(category));
+  await press(tester, find.text(category).last);
   await press(tester, find.text('Save transaction'));
   expect(find.text('Add transaction'), findsOneWidget);
 }
@@ -50,7 +50,7 @@ Future<void> filter(WidgetTester tester, String key, String option) async {
 }
 
 Future<void> example(WidgetTester tester) async {
-  await add(tester, 'Allowance', '20000', 'Other', income: true);
+  await add(tester, 'Allowance', '20000', 'Allowance', income: true);
   await add(tester, 'Bus to Ilorin', '3000', 'Transport');
   await add(tester, 'MTN bundle', '1000', 'Data');
   await add(tester, 'Jollof rice', '2000', 'Food');
@@ -83,7 +83,7 @@ void main() {
     expect(find.text('₦20,000.00'), findsOneWidget);
     expect(find.text('₦6,000.00'), findsOneWidget);
     expect(find.text('₦14,000.00'), findsOneWidget);
-    expect(find.text('Other · Income'), findsOneWidget);
+    expect(find.text('Allowance · Income'), findsOneWidget);
     await filter(tester, 'All types', 'Expense');
     expect(find.byType(TransactionRow), findsNWidgets(3));
     expect(find.text('Allowance'), findsNothing);
@@ -92,6 +92,9 @@ void main() {
     expect(find.text('MTN bundle'), findsOneWidget);
     expect(find.text('₦14,000.00'), findsOneWidget);
     await filter(tester, 'All types', 'Income');
+    expect(find.text('Allowance'), findsOneWidget);
+    expect(find.text('All categories'), findsOneWidget);
+    await filter(tester, 'All categories', 'Gift');
     expect(find.textContaining('No transactions match'), findsOneWidget);
     expect(find.text('₦6,000.00'), findsOneWidget);
     await filter(tester, 'All categories', 'All categories');
@@ -99,6 +102,66 @@ void main() {
     await filter(tester, 'All types', 'All types');
     expect(find.byType(TransactionRow), findsNWidgets(4));
   });
+
+  testWidgets(
+    'Switching types changes the grid and clears only incompatible choices',
+    (tester) async {
+      await launch(tester);
+      await press(tester, find.text('Add transaction'));
+      expect(find.text('e.g. Jollof rice'), findsOneWidget);
+      for (final name in ['Food', 'Transport', 'Data', 'Other']) {
+        expect(find.text(name), findsOneWidget);
+      }
+      await press(tester, find.text('Food'));
+      await press(tester, find.text('Income'));
+      expect(find.text('e.g. Monthly allowance'), findsOneWidget);
+      for (final name in ['Allowance', 'Salary', 'Gift', 'Other']) {
+        expect(find.text(name), findsOneWidget);
+      }
+      for (final name in ['Food', 'Transport', 'Data']) {
+        expect(find.text(name), findsNothing);
+      }
+      await tester.enterText(find.byKey(const Key('amount')), '450.07');
+      await tester.enterText(find.byKey(const Key('title')), 'Weekend support');
+      await press(tester, find.text('Save transaction'));
+      expect(find.text('Select a category.'), findsOneWidget);
+      await press(tester, find.text('Gift'));
+      await press(tester, find.text('Expense'));
+      expect(find.text('Gift'), findsNothing);
+      expect(find.text('Weekend support'), findsOneWidget);
+      expect(find.text('450.07'), findsOneWidget);
+      await press(tester, find.text('Save transaction'));
+      expect(find.text('Select a category.'), findsOneWidget);
+      await press(tester, find.text('Other'));
+      await press(tester, find.text('Income'));
+      await press(tester, find.text('Save transaction'));
+      expect(find.text('Other · Income'), findsOneWidget);
+      expect(find.text('+₦450.07'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Filter income by source, retain the totals and reset on Expense',
+    (tester) async {
+      await launch(tester);
+      await add(tester, 'Tutoring', '1200', 'Salary', income: true);
+      await add(tester, 'Birthday', '50', 'Gift', income: true);
+      await add(tester, 'Lunch', '100', 'Food');
+      await filter(tester, 'All types', 'Income');
+      expect(find.byType(TransactionRow), findsNWidgets(2));
+      await filter(tester, 'All categories', 'Salary');
+      expect(find.text('Tutoring'), findsOneWidget);
+      expect(find.text('Birthday'), findsNothing);
+      expect(find.text('₦1,150.00'), findsOneWidget);
+      await filter(tester, 'All types', 'All types');
+      expect(find.text('Tutoring'), findsOneWidget);
+      expect(find.byType(TransactionRow), findsOneWidget);
+      await filter(tester, 'All types', 'Expense');
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(find.text('Tutoring'), findsNothing);
+      expect(find.text('₦1,150.00'), findsOneWidget);
+    },
+  );
   testWidgets('Swipe a filtered row, then undo the exact item once', (
     tester,
   ) async {
@@ -223,7 +286,7 @@ void main() {
           await tester.ensureVisible(find.byKey(const Key('date')));
           await tester.pumpAndSettle();
           expect(find.byKey(const Key('date')).hitTestable(), findsOneWidget);
-          await press(tester, find.text('Transport'));
+          await press(tester, find.text('Salary'));
           tester.view.resetViewInsets();
           await tester.pumpAndSettle();
           await press(tester, find.text('Save transaction'));

@@ -4,6 +4,10 @@ Adewumi David Oluwadarasimi · 24/10MSc041 · CSC307
 
 The app starts with three zero balances and no transactions. Entries stay in memory during the session. Closing the process clears them. The Android and iOS runners use the same Dart files in `lib/`.
 
+## Categories
+
+Income offers Allowance, Salary, Gift and Other. Expense offers Food, Transport, Data and Other. Switching types keeps a valid choice such as Other and clears any incompatible selection. The Home category filter follows the selected type. All types shows the seven categories together.
+
 ## How to explain the code
 
 | Concept | What happens in App 3 |
@@ -32,13 +36,13 @@ flutter run -d ANDROID_DEVICE_ID
 
 Replace `ANDROID_DEVICE_ID` with the phone or emulator ID from `flutter devices`. For the first device run, select Android. Run the iOS target separately on a Mac with Xcode.
 
-The initial check used Flutter analysis and 19 passing model and widget tests. Layout tests simulated 320 × 568 and 390 × 844 logical pixels at normal and double text sizes, keyboard insets and a long title. The Android ARM64 Flutter asset bundle compiled. Device testing and screenshots remain separate checks.
+Flutter analysis found no issues and all 22 model and widget tests passed after the income category update. Layout tests simulated 320 × 568 and 390 × 844 logical pixels at normal and double text sizes, keyboard insets and a long title. The Android ARM64 Flutter asset bundle compiled. Device testing and screenshots remain separate checks.
 
 Use the fictional entries below for the manual walkthrough. The same four entries are used by the tests. Production starts empty.
 
 | Action | Total income | Total expenses | Balance |
 | --- | ---: | ---: | ---: |
-| Add Allowance as Other income, ₦20,000 | ₦20,000 | ₦0 | ₦20,000 |
+| Add Allowance as income in the Allowance category, ₦20,000 | ₦20,000 | ₦0 | ₦20,000 |
 | Add Jollof rice as Food, ₦2,000 | ₦20,000 | ₦2,000 | ₦18,000 |
 | Add MTN bundle as Data, ₦1,000 | ₦20,000 | ₦3,000 | ₦17,000 |
 | Add Bus to Ilorin as Transport, ₦3,000 | ₦20,000 | ₦6,000 | ₦14,000 |

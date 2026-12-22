@@ -4,12 +4,30 @@ enum TransactionType {
 
   const TransactionType(this.label);
   final String label;
+
+  List<Category> get categories => switch (this) {
+    expense => const [
+      Category.food,
+      Category.transport,
+      Category.data,
+      Category.other,
+    ],
+    income => const [
+      Category.allowance,
+      Category.salary,
+      Category.gift,
+      Category.other,
+    ],
+  };
 }
 
 enum Category {
   food('Food'),
   transport('Transport'),
   data('Data'),
+  allowance('Allowance'),
+  salary('Salary'),
+  gift('Gift'),
   other('Other');
 
   const Category(this.label);
@@ -27,6 +45,9 @@ class Transaction {
   }) : id = _nextId++,
        title = title.trim(),
        date = DateTime(date.year, date.month, date.day) {
+    if (!type.categories.contains(category)) {
+      throw ArgumentError('Choose a valid category for ${type.label}.');
+    }
     if (this.title.isEmpty) throw ArgumentError('Enter a title.');
     if (kobo <= BigInt.zero) throw ArgumentError('Enter a positive amount.');
   }

@@ -40,6 +40,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     if (mounted && day != null) setState(() => _date = day);
   }
 
+  void _chooseType(TransactionType type) {
+    if (type == _type) return;
+    setState(() {
+      _type = type;
+      if (!type.categories.contains(_category)) _category = null;
+    });
+  }
+
   void _save() {
     if (_saving) return;
     FocusScope.of(context).unfocus();
@@ -141,7 +149,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             options: TransactionType.values,
             label: (t) => t.label,
             value: _type,
-            onSelect: (t) => setState(() => _type = t),
+            onSelect: _chooseType,
           ),
           const SizedBox(height: 24),
           const Text('Title', style: label),
@@ -150,10 +158,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             controller: _title,
             textCapitalization: TextCapitalization.sentences,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
-            decoration: const InputDecoration(
-              hintText: 'Enter a title',
+            decoration: InputDecoration(
+              hintText: _type == TransactionType.income
+                  ? 'e.g. Monthly allowance'
+                  : 'e.g. Jollof rice',
               errorMaxLines: 3,
-              enabledBorder: UnderlineInputBorder(
+              enabledBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: border),
               ),
             ),
@@ -163,6 +173,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ),
           const SizedBox(height: 22),
           CategoryField(
+            key: ValueKey(_type),
+            type: _type,
+            initialValue: _category,
             onSelect: (category) {
               FocusScope.of(context).unfocus();
               _category = category;

@@ -27,7 +27,7 @@ class Filters extends StatelessWidget {
     );
     final categories = _Menu<Category>(
       all: 'All categories',
-      values: Category.values,
+      values: type?.categories ?? Category.values,
       label: (c) => c.label,
       value: category,
       onChanged: onCategory,

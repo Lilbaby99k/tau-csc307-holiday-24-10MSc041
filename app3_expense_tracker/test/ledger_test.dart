@@ -70,6 +70,18 @@ void main() {
     },
   );
 
+  test('Reject mismatched categories and allow Other for either type', () {
+    for (final type in TransactionType.values) {
+      expect(entry('Misc', 50, Category.other, 2, type: type).type, type);
+    }
+    expect(
+      () =>
+          entry('Bus', 50, Category.transport, 2, type: TransactionType.income),
+      throwsArgumentError,
+    );
+    expect(() => entry('Pay', 50, Category.salary, 2), throwsArgumentError);
+  });
+
   test('All four examples, filters, deletion and idempotent undo', () {
     final mtn = entry('MTN bundle', 1000, Category.data, 21);
     final ledger = Ledger()
@@ -77,7 +89,7 @@ void main() {
         entry(
           'Allowance',
           20000,
-          Category.other,
+          Category.allowance,
           19,
           type: TransactionType.income,
         ),

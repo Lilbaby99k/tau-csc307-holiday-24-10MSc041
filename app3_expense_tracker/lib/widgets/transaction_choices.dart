@@ -98,30 +98,34 @@ class TransactionChoices<T extends Enum> extends StatelessWidget {
 }
 
 class CategoryField extends FormField<Category> {
-  CategoryField({super.key, required ValueChanged<Category> onSelect})
-    : super(
-        validator: (value) => value == null ? 'Select a category.' : null,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        builder: (field) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Category',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            TransactionChoices<Category>(
-              options: Category.values,
-              label: (c) => c.label,
-              value: field.value,
-              onSelect: (category) {
-                field.didChange(category);
-                onSelect(category);
-              },
-            ),
-            if (field.hasError)
-              Text(field.errorText!, style: const TextStyle(color: red)),
-          ],
-        ),
-      );
+  CategoryField({
+    super.key,
+    required TransactionType type,
+    required super.initialValue,
+    required ValueChanged<Category> onSelect,
+  }) : super(
+         validator: (value) => value == null ? 'Select a category.' : null,
+         autovalidateMode: AutovalidateMode.onUserInteraction,
+         builder: (field) => Column(
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+             const Text(
+               'Category',
+               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+             ),
+             const SizedBox(height: 12),
+             TransactionChoices<Category>(
+               options: type.categories,
+               label: (c) => c.label,
+               value: field.value,
+               onSelect: (category) {
+                 field.didChange(category);
+                 onSelect(category);
+               },
+             ),
+             if (field.hasError)
+               Text(field.errorText!, style: const TextStyle(color: red)),
+           ],
+         ),
+       );
 }
