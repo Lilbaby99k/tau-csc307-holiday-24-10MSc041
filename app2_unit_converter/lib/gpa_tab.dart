@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'components.dart';
 import 'course.dart';
+import 'widgets/academic_results.dart';
+import 'widgets/course_list.dart';
 
 class GpaTab extends StatefulWidget {
   const GpaTab({super.key});
@@ -15,7 +17,9 @@ class _GpaTabState extends State<GpaTab> with AutomaticKeepAliveClientMixin {
   final units = TextEditingController();
   final courses = <Course>[];
   int selected = 0;
-  String grade = 'A';
+  String? grade;
+  bool showTotals = false;
+  bool submitted = false;
 
   @override
   bool get wantKeepAlive => true;
@@ -26,175 +30,106 @@ class _GpaTabState extends State<GpaTab> with AutomaticKeepAliveClientMixin {
     super.dispose();
   }
 
-  void add() {
-    if (!form.currentState!.validate()) return;
-    final course = Course(BigInt.parse(units.text.trim()), grade, term: selected);
+  void resetEntry() {
     FocusScope.of(context).unfocus();
     units.clear();
-    form.currentState!.reset();
-    setState(() => courses.add(course));
+    form.currentState?.reset();
+    grade = null;
+    submitted = false;
+  }
+
+  void add() {
+    final valid = form.currentState!.validate();
+    final chosen = grade;
+    if (!valid || chosen == null) {
+      setState(() => submitted = true);
+      return;
+    }
+    final entry = Course(BigInt.parse(units.text.trim()), chosen, term: selected);
+    resetEntry();
+    setState(() => courses.add(entry));
+  }
+
+  void changeSemester(String next) {
+    if (next == terms[selected]) return;
+    resetEntry();
+    setState(() {
+      showTotals = false;
+      selected = terms.indexOf(next);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final current = courses.where((c) => c.term == selected).toList();
-    final semester = Summary(current);
-    final summary = throughTerm(courses, selected);
-    final included = courses.where((c) => c.term <= selected)
-        .map((c) => c.term).toSet().toList()..sort();
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: current.length + 1,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Choice('Level and semester', terms, terms[selected], (next) {
-                if (next == terms[selected]) return;
-                FocusScope.of(context).unfocus();
-                units.clear();
-                form.currentState?.reset();
-                setState(() => selected = terms.indexOf(next));
-              }),
-              gap,
-              ResultPanel(
-                label: 'CGPA out of 5.00',
-                icon: Icons.school_outlined,
-                value: summary.result,
-                caption: summary.result == null
-                    ? 'Add a course to calculate.'
-                    : '${summary.points} points ÷ ${summary.credits} units'
-                      '\nThrough ${terms[selected]}',
-              ),
-              const SizedBox(height: 8),
-              if (included.isNotEmpty)
-                ListTileTheme(
-                  data: const ListTileThemeData(tileColor: Colors.white),
-                  child: ExpansionTile(
-                    backgroundColor: Colors.white,
-                    collapsedBackgroundColor: Colors.white,
-                    textColor: ink,
-                    collapsedTextColor: ink,
-                    iconColor: accent,
-                    collapsedIconColor: accent,
-                    tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-                    childrenPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    title: const Text('Semesters included'),
-                    children: [
-                      for (final term in included)
-                        _SemesterRow(terms[term],
-                            Summary(courses.where((c) => c.term == term))),
-                    ],
-                  ),
-                ),
-              const Text(
-                'CGPA includes only courses entered up to this semester. '
-                'Select another semester to add or review its courses.',
-                style: TextStyle(height: 1.4, color: ink),
-              ),
-              gap,
-              Panel(
-                child: Form(
-                  key: form,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('Semester GPA   ${semester.result ?? "—"}',
-                          style: Theme.of(context).textTheme.titleMedium),
-                      Text(current.isEmpty
-                          ? 'No courses in this semester.'
-                          : '${semester.points} points ÷ ${semester.credits} units'),
-                      gap,
-                      Pair(
-                        TextFormField(
-                          controller: units,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Credit units', errorMaxLines: 4,
-                          ),
-                          validator: creditError,
-                          autovalidateMode: AutovalidateMode.disabled,
-                          onFieldSubmitted: (_) => add(),
-                        ),
-                        Choice('Grade', grades.keys, grade,
-                            (next) => setState(() => grade = next)),
-                      ),
-                      gap,
-                      FilledButton.icon(
-                        onPressed: add,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add course'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              gap,
-              if (current.isNotEmpty)
-                Text('Courses (${current.length})',
-                    style: Theme.of(context).textTheme.titleMedium),
-            ],
-          );
-        }
-        final course = current[index - 1];
-        return Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Panel(
-            child: Row(children: [
-              CircleAvatar(
-                backgroundColor: const Color(0xFFE9EDFF),
-                foregroundColor: accent,
-                child: Text(course.grade),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Course $index',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text('${course.credits} × ${grades[course.grade]} = '
-                        '${course.points} points'),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Remove course $index',
-                onPressed: () => setState(() => courses.remove(course)),
-                icon: const Icon(Icons.delete_outline_rounded),
-              ),
-            ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Choice('Level and semester', terms, terms[selected], changeSemester,
+              icon: Icons.school_outlined),
+          gap,
+          AcademicResults(
+            term: selected,
+            courses: courses,
+            current: Summary(current),
+            expanded: showTotals,
+            onToggle: () => setState(() => showTotals = !showTotals),
           ),
-        );
-      },
-    );
-  }
-}
-
-class _SemesterRow extends StatelessWidget {
-  const _SemesterRow(this.label, this.summary);
-  final String label;
-  final Summary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(children: [
-        Expanded(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label),
-            Text('${summary.points} points ÷ ${summary.credits} units'),
-          ],
-        )),
-        Text('GPA ${summary.result}', style: const TextStyle(
-          color: accent, fontWeight: FontWeight.bold,
-        )),
-      ]),
+          gap,
+          Panel(
+            child: Form(
+              key: form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('New course', style: heading),
+                  const SizedBox(height: 12),
+                  Pair(
+                    FieldLabel('Credit units', TextFormField(
+                      controller: units,
+                      keyboardType: TextInputType.number,
+                      style: fieldStyle,
+                      textInputAction: TextInputAction.done,
+                      decoration: const InputDecoration(
+                        hintText: 'e.g. 3', errorMaxLines: 5,
+                      ),
+                      validator: creditError,
+                      autovalidateMode: submitted
+                          ? AutovalidateMode.onUserInteraction
+                          : AutovalidateMode.disabled,
+                      onFieldSubmitted: (_) {
+                        if (grade != null) add();
+                      },
+                    )),
+                    Choice('Grade', grades.keys, grade,
+                      (next) => setState(() => grade = next),
+                      error: submitted && grade == null ? 'Select a grade.' : null,
+                    ),
+                  ),
+                  gap,
+                  FilledButton.icon(
+                    onPressed: add,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Add course'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          gap,
+          CourseList(current, (course) => setState(() => courses.remove(course))),
+          gap,
+          const Text(
+            'Only entered courses count. Each semester has its own GPA. '
+            'CGPA includes earlier semesters and the selected semester.',
+            style: detail,
+          ),
+        ],
+      ),
     );
   }
 }
