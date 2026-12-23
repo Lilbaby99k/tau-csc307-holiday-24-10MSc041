@@ -36,7 +36,7 @@ flutter run -d ANDROID_DEVICE_ID
 
 Replace `ANDROID_DEVICE_ID` with the phone or emulator ID from `flutter devices`. For the first device run, select Android. Run the iOS target separately on a Mac with Xcode.
 
-Flutter analysis found no issues and all 22 model and widget tests passed after the income category update. Layout tests simulated 320 × 568 and 390 × 844 logical pixels at normal and double text sizes, keyboard insets and a long title. The Android ARM64 Flutter asset bundle compiled. Device testing and screenshots remain separate checks.
+Flutter analysis found no issues and all 22 model and widget tests passed after the income category update. Layout tests simulated 320 × 568 and 390 × 844 logical pixels at normal and double text sizes, keyboard insets and a long title. The Android ARM64 Flutter asset bundle compiled. The Android captures below document both screens.
 
 Use the fictional entries below for the manual walkthrough. The same four entries are used by the tests. Production starts empty.
 
@@ -52,12 +52,15 @@ Use the fictional entries below for the manual walkthrough. The same four entrie
 
 Reset both filters. Confirm four entries, including only one MTN bundle. Try a blank title, zero, a negative amount and a missing category. The form should remain open and explain what to correct. Check that the keyboard leaves Save reachable and that long content can scroll.
 
-## Android capture checklist
+## Android screenshots
 
-1. Run the app on Android. Enter the four transactions above and capture Home after Undo with both filters reset.
-2. Open Add transaction. Enter a test amount, title and category. Dismiss the keyboard to show the date, then capture the form. Use Back to discard the draft.
-3. Save the actual PNG captures as `screenshots/home.png` and `screenshots/add-transaction.png`. Review the images for unrelated notifications before committing. If the phone saves another format, keep the real extension and adjust the links.
-4. When all four apps are ready, add the following section to the shared root README after checking the paths. Keep the existing name and matric number in the shared heading.
+The two screens below were captured on a Samsung SM-A315F running Android 12. Home shows ₦150,000.00 in income and ₦40,000.00 in expenses, leaving ₦110,000.00. The second image shows the expense form before entry.
+
+[Home](../screenshots/home.webp) · [Add transaction](../screenshots/add-transaction.webp)
+
+## Draft for the shared README
+
+When all four apps are ready, add the following section to the repository's root README.
 
 ```md
 ## App 3 · Personal Expense & Budget Tracker
@@ -66,5 +69,5 @@ Record income and spending in naira, view the remaining balance, filter by type 
 
 Developed and checked with Flutter 3.50.1 stable and Dart 3.14.0.
 
-[Home](app3_expense_tracker/screenshots/home.png) · [Add transaction](app3_expense_tracker/screenshots/add-transaction.png)
+[Home](app3_expense_tracker/screenshots/home.webp) · [Add transaction](app3_expense_tracker/screenshots/add-transaction.webp)
 ```
